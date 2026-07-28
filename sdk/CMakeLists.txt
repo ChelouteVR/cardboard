@@ -103,6 +103,14 @@ add_library(GfxPluginCardboard SHARED
     # Cardboard XR Provider for Unity sources
     ${cardboard_xr_provider_srcs})
 
+# Java CardboardView API wrapper. The upstream Java sources load this exact
+# library name; keeping it beside the core SDK also makes the Android AAR
+# self-contained for PINK.
+add_library(cardboard_sdk_jni SHARED
+    ${CMAKE_CURRENT_SOURCE_DIR}/../java_api/src/main/jni/cardboard_jni.cc)
+target_include_directories(cardboard_sdk_jni PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR})
+
 if(CARDBOARDSDK_UNITY_PLUGIN)
     # Includes
     target_include_directories(GfxPluginCardboard
@@ -121,6 +129,16 @@ target_link_libraries(GfxPluginCardboard
     ${GLESv2_LIB}
     ${LOG_LIB}
 )
+
+target_link_libraries(cardboard_sdk_jni
+    PRIVATE
+    GfxPluginCardboard
+    ${ANDROID_LIB}
+    ${GLESv2_LIB}
+    ${LOG_LIB}
+)
+target_link_options(cardboard_sdk_jni PRIVATE
+    "-Wl,-z,max-page-size=16384")
 
 if(CARDBOARDSDK_RENDERING_VULKAN)
     target_link_libraries(GfxPluginCardboard

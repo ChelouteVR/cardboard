@@ -56,7 +56,7 @@ android {
         }
         // Adds proto file and generated source files
         main.java.srcDirs += "${protobuf.generatedFilesBaseDir}/main/javalite"
-        main.proto.srcDirs = ["${project.rootDir}/proto"]
+        main.proto.srcDirs = ["${project.projectDir}/../proto"]
         main.proto.includes = ["cardboard_device.proto"]
     }
     namespace = 'com.google.cardboard.sdk'
