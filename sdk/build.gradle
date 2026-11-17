@@ -26,13 +26,23 @@ android {
             arguments "-DANDROID_STL=c++_static"
         }
         defaultConfig {
-            consumerProguardFiles 'proguard-rules.pro'
+            // Applied by a consuming application that enables R8. The Java
+            // API rules are required as well: cardboard_jni.cc resolves the
+            // nativetypes classes, fields and constructors by name, and none
+            // of them carries @UsedByNative.
+            consumerProguardFiles 'proguard-rules.pro', '../java_api/proguard-rules.pro'
         }
     }
     buildTypes {
         release {
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Never shrink this library on its own. Its R8 pass only sees the
+            // library, so it removed every Java API class used solely by the
+            // application (EyeTextureDescription, CardboardViewApi,
+            // HeadTracker...) and renamed internals. Release applications then
+            // failed at launch with NoClassDefFoundError; debug builds were not
+            // affected. Shrinking belongs to the application, which applies
+            // the consumer rules above.
+            minifyEnabled false
         }
     }
     externalNativeBuild.cmake {
